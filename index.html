@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="vi">
 <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Xác minh tên miền Meta -->
 <meta name="facebook-domain-verification" content="gt0muiqno6nktfgcl3n0rhwgck1oid" />
 
@@ -25,8 +27,6 @@ document.addEventListener('click',function(e){
 </script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=2607207336452894&ev=PageView&noscript=1"/></noscript>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IN LÊ NGỌC · Xưởng in bao lì xì theo yêu cầu, Tết Đinh Mùi 2027</title>
 <meta name="description" content="Xưởng in bao lì xì in logo riêng tại Hà Nội. Giấy C150 cán mờ, ép nhũ kim, C180 cán nhung, kim tuyến, mỹ thuật. 284 mẫu thiết kế tham khảo. Hotline/Zalo 0941.892.118.">
 <meta property="og:type" content="website">
@@ -210,9 +210,16 @@ section{padding:clamp(64px,9vw,128px) clamp(16px,4vw,56px);position:relative}
 .chip span{color:var(--ink-2);margin-left:4px}
 .chip.is-on{background:var(--lacquer);border-color:var(--lacquer);color:#F6E9D8}
 .chip.is-on span{color:var(--foil-hi)}
+.chip-link{margin-left:auto;border-style:dashed;color:var(--ink-2)}
+.chip-link:hover{border-color:var(--lacquer);color:var(--lacquer)}
+/* Thẻ bộ mẫu 2027: ảnh 4/5 như ảnh gốc, không letterbox */
+.card-bm27 .pic{aspect-ratio:4/5}
+.card-bm27 .pic img{width:100%;height:100%;object-fit:cover;max-height:none}
+.card-bm27 .heart{background:#fff;border-color:var(--paper-2);color:var(--ink-2);font-size:13px;font-weight:700}
 .search{margin-left:auto}
 .search input{min-height:42px;width:210px;padding:0 16px;border-radius:999px;border:1.5px solid var(--paper-2);font:400 14px var(--sans);background:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+#kho{scroll-margin-top:70px}
 .card{position:relative;background:#fff;border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;transition:transform .3s var(--ease),box-shadow .3s;animation:cardIn .5s var(--ease) both}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 30px -18px rgba(74,9,16,.45)}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px)}}
@@ -786,11 +793,13 @@ h1,h2,h3{line-height:1.15}
     <p>Ảnh thiết kế để anh chị tham khảo bố cục và họa tiết. Thả tim mẫu thích rồi gửi mã qua Zalo, xưởng thay logo và thông tin của anh chị vào.</p>
   </div>
   <div class="filters" role="group" aria-label="Lọc mẫu">
-    <button class="chip is-on" data-k="all" aria-pressed="true">Tất cả <span>284</span></button>
+    <button class="chip is-on" data-k="bo27" aria-pressed="true">Mẫu 2027 <span>8</span></button>
+    <button class="chip" data-k="all" aria-pressed="false">Tất cả <span>284</span></button>
     <button class="chip" data-k="moi" aria-pressed="false">Mẫu mùa này <span>217</span></button>
     <button class="chip" data-k="cu" aria-pressed="false">Mẫu các năm trước <span>67</span></button>
     <button class="chip" data-k="fav" aria-pressed="false">Đã thả tim <span id="fav-n">0</span></button>
     <label class="search"><span class="sr">Tìm theo mã mẫu</span><input id="q" type="search" placeholder="Tìm mã, ví dụ 073"></label>
+    <button class="chip chip-link" id="bm-copy" type="button">Sao chép link mẫu 2027</button>
   </div>
   <div id="grid" class="grid"></div>
   <div class="more-wrap"><button id="more" class="btn btn-line">Xem thêm mẫu</button></div>
@@ -1165,15 +1174,31 @@ h1,h2,h3{line-height:1.15}
   });
 
   /* ---------- Kho mẫu ---------- */
-  const PAGE = 24; let filt = "all", q = "", shown = PAGE, fav = new Set();
+  /* Tab "Mẫu 2027": 8 bộ ảnh (mỗi bộ 4 mẫu), đứng đầu dãy lọc, là tab mặc định */
+  const BO_MAU = Array.from({ length: 8 }, (_, k) => { const n = k + 1; return { id: `bo-27-${String(n).padStart(2, "0")}`, src: `assets/bo-mau-27-${String(n).padStart(2, "0")}.webp`, label: `Bộ ${n}`, sub: `${k < 7 ? 4 : 3} mẫu` }; });
+  const PAGE = 24; let filt = "bo27", q = "", shown = PAGE, fav = new Set();
   try { fav = new Set(JSON.parse(localStorage.getItem("lixi-fav") || "[]")); } catch (e) {}
   const saveFav = () => { try { localStorage.setItem("lixi-fav", JSON.stringify([...fav])); } catch (e) {} };
   const cat = IMG.catalog, grid = $("#grid"), more = $("#more");
-  const current = () => cat.filter((m) => (filt === "all" || (filt === "fav" ? fav.has(m.id) : m.kind === filt)) && (!q || m.id.toLowerCase().includes(q)));
+  const boPass = (m) => !q || m.id.toLowerCase().includes(q);
+  const current = () => filt === "bo27" ? BO_MAU.filter(boPass) : cat.filter((m) => (filt === "all" || (filt === "fav" ? fav.has(m.id) : m.kind === filt)) && (!q || m.id.toLowerCase().includes(q)));
   function render(from = 0) {
     const arr = current();
     if (!from) grid.innerHTML = "";
-    if (!arr.length) grid.appendChild(el("p", { className: "empty" }, filt === "fav" ? "Chưa thả tim mẫu nào. Bấm ♡ dưới mẫu anh chị thích." : "Không có mẫu trùng mã này. Thử gõ 3 số đầu, ví dụ 073."));
+    if (!arr.length) grid.appendChild(el("p", { className: "empty" }, filt === "fav" ? "Chưa thả tim mẫu nào. Bấm ♡ dưới mẫu anh chị thích." : filt === "bo27" ? "Không có bộ ảnh nào khớp. Thử xoá ô tìm kiếm." : "Không có mẫu trùng mã này. Thử gõ 3 số đầu, ví dụ 073."));
+    if (filt === "bo27") {
+      const lb = arr.map((m) => ({ src: m.src, cap: `Mẫu 2027 · ${m.label} · ${m.sub}` }));
+      arr.slice(from, shown).forEach((m, k) => {
+        const i = from + k;
+        const c = el("div", { className: "card card-bm27" }); c.style.animationDelay = (k % 12) * 0.03 + "s";
+        const pic = el("button", { className: "pic", type: "button", ariaLabel: "Xem to bộ mẫu " + m.label }, `<img src="${m.src}" alt="Bộ mẫu lì xì ${m.label} 2027" loading="lazy" decoding="async" width="1200" height="1500">`);
+        pic.onclick = () => openLb(lb, i);
+        const foot = el("div", { className: "card-foot" }, `<span class="code">${m.label}<small>2027 · ${m.sub}</small></span>`);
+        c.append(pic, foot); grid.appendChild(c);
+      });
+      more.hidden = arr.length <= shown;
+      return;
+    }
     const lb = arr.map((m) => ({ src: m.src, cap: "Mẫu " + m.id + (m.src.startsWith("assets/3d-") ? " · Ảnh phối cảnh minh họa" : "") }));
     arr.slice(from, shown).forEach((m, k) => {
       const i = from + k;
@@ -1198,6 +1223,18 @@ h1,h2,h3{line-height:1.15}
     $$(".filters .chip").forEach((x) => { x.classList.remove("is-on"); x.setAttribute("aria-pressed", "false"); });
     b.classList.add("is-on"); b.setAttribute("aria-pressed", "true"); filt = b.dataset.k; shown = PAGE; render();
   });
+  /* Nút chép link gửi khách / chatbot: luôn trỏ tab Mẫu 2027 */
+  $("#bm-copy").addEventListener("click", () => {
+    const u = location.origin + location.pathname + "#bo-mau";
+    try { navigator.clipboard.writeText(u).then(() => toast("Đã chép link: " + u), () => toast(u)); } catch (e) { toast(u); }
+  });
+  /* Vào bằng link #bo-mau thì mở thẳng tab Mẫu 2027 */
+  const openBoMau = () => {
+    if (location.hash !== "#bo-mau") return;
+    const chip = $('.filters .chip[data-k="bo27"]'); if (chip) chip.click();
+    $("#kho").scrollIntoView();
+  };
+  addEventListener("hashchange", openBoMau); openBoMau();
   $("#q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); shown = PAGE; render(); });
   more.onclick = () => { const from = shown; shown += PAGE; render(from); };
   function updTray() { $("#fav-n").textContent = fav.size; $("#tray").hidden = fav.size === 0; $("#tray-txt").textContent = `Đã chọn ${fav.size} mẫu`; }
