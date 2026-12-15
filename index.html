@@ -794,7 +794,7 @@ h1,h2,h3{line-height:1.15}
     <p>Ảnh thiết kế để anh chị tham khảo bố cục và họa tiết. Thả tim mẫu thích rồi gửi mã qua Zalo, xưởng thay logo và thông tin của anh chị vào.</p>
   </div>
   <div class="filters" role="group" aria-label="Lọc mẫu">
-    <button class="chip is-on" data-k="bo27" aria-pressed="true">Mẫu 2027 <span>42</span></button>
+    <button class="chip is-on" data-k="bo27" aria-pressed="true">Mẫu 2027 <span>46</span></button>
     <button class="chip" data-k="all" aria-pressed="false">Tất cả <span>284</span></button>
     <button class="chip" data-k="moi" aria-pressed="false">Mẫu mùa này <span>217</span></button>
     <button class="chip" data-k="cu" aria-pressed="false">Mẫu các năm trước <span>67</span></button>
@@ -1175,8 +1175,8 @@ h1,h2,h3{line-height:1.15}
   });
 
   /* ---------- Kho mẫu ---------- */
-  /* Tab "Mẫu 2027": 8 bộ ảnh cũ + 34 mẫu 3D mới 2027-xxA/B; đứng đầu dãy lọc, là tab mặc định */
-  const BO_MAU = Array.from({ length: 42 }, (_, k) => { const n = k + 1; return { id: `bo-27-${String(n).padStart(2, "0")}`, src: `assets/bo-mau-27-${String(n).padStart(2, "0")}.webp`, label: `Bộ ${n}`, sub: `${k < 7 ? 4 : k === 7 ? 3 : 1} mẫu` }; });
+  /* Tab "Mẫu 2027": 8 bộ ảnh cũ + 38 mẫu 3D mới 2027-xxA/B; đứng đầu dãy lọc, là tab mặc định */
+  const BO_MAU = Array.from({ length: 46 }, (_, k) => { const n = k + 1; return { id: `bo-27-${String(n).padStart(2, "0")}`, src: `assets/bo-mau-27-${String(n).padStart(2, "0")}.webp`, label: `Bộ ${n}`, sub: `${k < 7 ? 4 : k === 7 ? 3 : 1} mẫu` }; });
   const PAGE = 24; let filt = "bo27", q = "", shown = PAGE, fav = new Set();
   try { fav = new Set(JSON.parse(localStorage.getItem("lixi-fav") || "[]")); } catch (e) {}
   const saveFav = () => { try { localStorage.setItem("lixi-fav", JSON.stringify([...fav])); } catch (e) {} };
