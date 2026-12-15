@@ -1137,7 +1137,7 @@ h1,h2,h3{line-height:1.15}
       <span class="ps-tag">"Ảnh chụp hàng đã giao khách"</span>`;
     const th = el("div", { className: "ps-thumbs" });
     items.slice(0, 5).forEach((x, j) => {
-      const b = el("button", { type: "button", ariaLabel: `Xem to ảnh ${p.name} ${j + 1}` }, `<img src="${x.thumb || x.src}" alt="" loading="lazy">` + );
+      const b = el("button", { type: "button", ariaLabel: `Xem to ảnh ${p.name} ${j + 1}` }, `<img src="${x.thumb || x.src}" alt="" loading="lazy">`);
       b.onclick = () => openLb(lb, j); th.appendChild(b);
     });
     st.appendChild(th);
